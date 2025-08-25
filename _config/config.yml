@@ -1,1 +1,10 @@
-# see https://docs.silverstripe.org/en/developer_guides/configuration/configuration/
+---
+Name: favicon-generator-extensions
+---
+SilverStripe\Assets\File:
+  extensions:
+    - KhalsaJio\FaviconGenerator\Extension\FileExtension
+
+SilverStripe\SiteConfig\SiteConfig:
+  extensions:
+    - KhalsaJio\FaviconGenerator\Extension\SiteConfigExtension

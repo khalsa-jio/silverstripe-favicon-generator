@@ -1,88 +1,196 @@
-# Silverstripe CMS supported module skeleton
+# SilverStripe Favicon Generator
 
-A useful skeleton to more easily create a [Silverstripe CMS Module](https://docs.silverstripe.org/en/developer_guides/extending/modules/) that conform to the
-[Module Standard](https://docs.silverstripe.org/en/developer_guides/extending/modules/#module-standard).
+A comprehensive SilverStripe CMS module for generating and managing website favicons with support for multiple formats, sizes, and generation methods.
 
-This README contains descriptions of the parts of this module base you should customise to meet you own module needs.
-For example, the module name in the H1 above should be you own module name, and the description text you are reading now
-is where you should provide a good short explanation of what your module does.
+## Features
 
-Where possible we have included default text that can be included as is into your module and indicated in
-other places where you need to customise it
+- **Dual Generation Modes**: Upload ZIP from favicon generators or upload a single image for automatic generation
+- **Multiple Formats**: Supports ICO, PNG, SVG, JSON manifest, and XML browserconfig files
+- **Complete Size Coverage**: Generates all standard favicon sizes (16x16, 32x32, 48x48, 180x180, 192x192, 256x256, 384x384, 270x270)
+- **Image Processing**: Uses ImageMagick or GD for high-quality image generation
+- **Asset Management**: Fully integrated with SilverStripe's asset management system
+- **CMS Integration**: Easy-to-use interface in Site Settings
 
-Below is a template of the sections of your `README.md` you should ideally include to met the Module Standard
-and help others make use of your modules.
+## Requirements
 
-## Steps to prepare this module for your own use
-
-Ensure you read the
-['publishing a module'](https://docs.silverstripe.org/en/developer_guides/extending/how_tos/publish_a_module/) guide
-and update your module's `composer.json` to designate your code as a Silversripe CMS module.
-
-- Clone this repository into a folder
-- Add your name/organisation to `LICENSE.md`
-- Update this README with information about your module. Ensure sections that aren't relevant are deleted and
-placeholders are edited where relevant
-- Review the README files in the various provided directories. You should ultimately delete these README files when you have added your code
-- Update the module's `composer.json` with your requirements and package name
-- Update (or remove) `package.json` with your requirements and package name. Run `yarn install` (or remove `yarn.lock`) to
-ensure dependencies resolve correctly
-- Clear the git history by running `rm -rf .git && git init`
-- Add and push to a VCS repository
-- Either [publish](https://getcomposer.org/doc/02-libraries.md#publishing-to-packagist) the module on packagist.org, or add a [custom repository](https://getcomposer.org/doc/02-libraries.md#publishing-to-a-vcs) to your main `composer.json`
-- Require the module in your main `composer.json`
-- If you need to build your css or js and are using components, injector, scss variables, etc from `silverstripe/admin`:
-  - Ensure that `silverstripe/admin` is installed with `composer install --prefer-source` instead of the default `--prefer-dist` (you can use `composer reinstall silverstripe/admin --prefer-source` if you already installed it)
-  - If you are relying on additional dependencies from `silverstripe/admin` instead of adding them as dependencies in your `package.json` file, you need to install third party dependencies in `silverstripe/admin` by running `yarn install` in the `vendor/silverstripe/admin/` directory.
-- Start developing your module!
-
-## License
-
-See [License](LICENSE.md)
-
-This module template defaults to using the "BSD-3-Clause" license. The BSD-3 license is one of the most
-permissive open-source license and is used by most Silverstripe CMS module.
-
-To publish your module under a different license:
-
-- update the [`license.md`](LICENSE.md) file
-- update the `license' key in your [`composer.json`](composer.json).
-
-You can use [choosealicense.com](https://choosealicense.com) to help you pick a suitable license for your project.
-
-You do not need to keep this section in your README file - the `LICENSE.md` file is sufficient.
+- SilverStripe Framework ^6.0
+- SilverStripe Admin ^3.0
+- Display Logic ^3.0
+- PHP extensions: ImageMagick (recommended) or GD for image generation
 
 ## Installation
 
-Replace `silverstripe-module/skeleton` in the command below with the composer name of your module.
-
-```sh
-composer require silverstripe-module/skeleton
+```bash
+composer require khalsa-jio/silverstripe-favicon-generator
 ```
 
-**Note:** When you have completed your module, submit it to Packagist or add it as a VCS repository to your
-project's composer.json, pointing to the private repository URL.
+After installation, run a dev/build to apply database changes:
 
-## Documentation
+```bash
+vendor/bin/sake dev/build flush=1
+```
 
-- [Documentation readme](docs/en/README.md)
+## Usage
 
-Add links into your `docs/<language>` folder here unless your module only requires minimal documentation
-in that case, add here and remove the docs folder. You might use this as a quick table of content if you
-mhave multiple documentation pages.
+### Via CMS Admin
 
-## Example configuration
+1. Log into your SilverStripe admin panel
+2. Navigate to Settings > Site Settings
+3. Click on the "Favicon" tab
+4. Choose your generation method:
 
-If your module makes use of the config API in Silverstripe CMS it's a good idea to provide an example config
-here that will get the module working out of the box and expose the user to the possible configuration options.
-Though note that in many cases simply linking to the documentation is enough.
+#### Method 1: ZIP Upload (Recommended)
+- Generate a favicon package using [RealFaviconGenerator](https://realfavicongenerator.net/)
+- Download the ZIP file
+- Upload the ZIP file through the CMS interface
+- Configure color values as needed
 
-Provide a syntax-highlighted code examples where possible.
+#### Method 2: Single Image Generation
+- Upload a high-resolution square image (minimum 512x512px)
+- Enable "Auto-generate when image changes"
+- The module will automatically generate all required sizes and formats
+
+### Template Integration
+
+The module includes a pre-built template that handles all favicon links automatically. Simply add this single line to your page template:
+
+```html
+<!-- In your Page.ss template's <head> section -->
+<% include Favicons %>
+```
+
+**That's it!** The included template will automatically output all necessary favicon links and meta tags based on the files configured in Site Settings.
+
+#### What's Included Automatically
+The `<% include Favicons %>` template automatically adds:
+- Standard favicon (ICO format for legacy browsers)
+- PNG favicons for modern browsers (16x16, 32x32)
+- Apple Touch Icon for iOS devices
+- Safari Pinned Tab icon with configured color
+- Web App Manifest for PWA support
+- Theme color meta tag for mobile browsers
+- Microsoft application config for Windows tiles
+- Fallback MS Application meta tags
+
+#### Advanced Template Usage
+
+If you need more control, you can manually add individual favicon elements:
+
+```html
+<!-- Individual favicon elements -->
+<% with $SiteConfig %>
+    <% if $Favicon %>
+        <link rel="icon" type="image/x-icon" href="$Favicon.Link">
+    <% end_if %>
+    
+    <% if $Favicon16x16 %>
+        <link rel="icon" type="image/png" sizes="16x16" href="$Favicon16x16.Link">
+    <% end_if %>
+    
+    <% if $AppleTouchIcon %>
+        <link rel="apple-touch-icon" sizes="180x180" href="$AppleTouchIcon.Link">
+    <% end_if %>
+    
+    <% if $SafariPinnedTab %>
+        <link rel="mask-icon" href="$SafariPinnedTab.Link" color="$getMaskIconColour">
+    <% end_if %>
+    
+    <% if $Manifest %>
+        <link rel="manifest" href="$Manifest.Link">
+    <% end_if %>
+    
+    <% if $FaviconManifestThemeColour %>
+        <meta name="theme-color" content="$FaviconManifestThemeColour">
+    <% end_if %>
+<% end_with %>
+```
+
+## Configuration
+
+The module comes with sensible defaults but can be customized via YAML configuration:
 
 ```yaml
-Page:
-  config_option: true
-  another_config:
-    - item1
-    - item2
+# app/_config/favicon-config.yml
+KhalsaJio\FaviconGenerator\Extension\SiteConfigExtension:
+  defaults:
+    FaviconManifestThemeColour: '#ffffff'
+    FaviconMSAppTileColour: '#174a5b'
+    FaviconMaskIconColour: '#a2b7bd'
+    FaviconGenerationMode: 'zip'
+    AutoGenerateFromSource: true
 ```
+
+## File Structure
+
+Generated files are organized in the assets directory:
+```
+assets/
+└── favicons/
+    └── site{ID}/
+        ├── archives/          # ZIP files (protected)
+        ├── favicon.ico
+        ├── favicon-16x16.png
+        ├── favicon-32x32.png
+        ├── apple-touch-icon.png
+        ├── android-chrome-192x192.png
+        ├── android-chrome-256x256.png
+        ├── android-chrome-384x384.png
+        ├── mstile-150x150.png
+        ├── safari-pinned-tab.svg
+        ├── site.webmanifest
+        └── browserconfig.xml
+```
+
+## Supported File Formats
+
+### Input Formats (Single Image Mode)
+- PNG
+- JPEG/JPG  
+- SVG
+
+### Generated Output Formats
+- **ICO**: favicon.ico (48x48)
+- **PNG**: Various sizes (16x16, 32x32, 180x180, 192x192, 256x256, 384x384, 270x270)
+- **SVG**: Safari pinned tab icon
+- **JSON**: Web app manifest
+- **XML**: Microsoft browserconfig
+
+## Browser Support
+
+Generated favicons support all modern browsers including:
+- Chrome/Chromium
+- Firefox
+- Safari
+- Edge
+- Internet Explorer 11+
+- Mobile browsers (iOS Safari, Android Chrome)
+
+## Troubleshooting
+
+### Image Generation Issues
+- Ensure ImageMagick or GD PHP extension is installed
+- Check PHP memory limits for large source images
+- Verify write permissions in assets directory
+
+### ZIP Upload Issues  
+- Ensure ZIP contains all required files with exact filenames
+- Check file size limits in PHP configuration
+- Verify ZIP file structure matches expected format
+
+## Contributing
+
+Contributions are welcome! Please ensure:
+- Code follows PSR-12 standards
+- All tests pass
+- Documentation is updated
+
+## License
+
+This module is licensed under the BSD-3-Clause license. See [LICENSE](LICENSE) for details.
+
+## Support
+
+For issues, feature requests, or questions:
+- Create an issue on the GitHub repository
+- Check existing issues for solutions
+- Review the SilverStripe documentation for general CMS help
